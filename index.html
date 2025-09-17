@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ผลิตภัณฑ์เพื่อสุขภาพ</title>
+    <!-- Google Fonts: Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: #f8f9fa;
+        }
+        .card {
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .card img {
+            border-top-left-radius: 1rem;
+            border-top-right-radius: 1rem;
+        }
+        .alert-warning {
+            border-radius: 1rem;
+            font-size: 1.25rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container my-5">
+    <!-- ส่วนหัวเรื่อง -->
+    <div class="alert alert-warning text-center" role="alert">
+        <h3>
+            <span><b><i class="bi bi-info-square"></i> ผลิตภัณฑ์เพื่อสุขภาพ!</b>
+                <br>สำหรับผู้มีปัญหาสุขภาพ ไขมันสูง ความดันและเบาหวาน น้ำตาลในเลือด !!
+            </span>
+        </h3>
+        เพิ่มพลังงานและเสริมสร้างสุขภาพของคุณด้วยผลิตภัณฑ์คุณภาพ [หมวดอาหารเสริมเพื่อสุขภาพ]
+        <br>โปรโมชั่นพิเศษ! รับส่วนลดสุดพิเศษทันทีเมื่อสั่งซื้อผลิตภัณฑ์ Omega3 ผ่านเว็บไซต์ของเรา
+    </div>
+
+    <!-- พื้นที่สำหรับแสดงผลิตภัณฑ์ -->
+    <div class="container my-5">
+        <div class="row" id="catalog">
+            <p class="text-center text-muted">กำลังดึงข้อมูลสินค้า... โปรดรอสักครู่</p>
+        </div>
+    </div>
+</div>
+
+<!-- jQuery CDN -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<!-- Bootstrap JS (ไม่จำเป็นสำหรับโค้ดนี้ แต่รวมไว้เผื่อในอนาคต) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // หมายเหตุ: การใส่ API Key ไว้ในโค้ดฝั่งหน้าบ้าน (frontend) เป็นอันตราย
+    // ควรใช้วิธี Server-side (เช่น Netlify Functions) ในการเรียก API เพื่อซ่อน Key
+    // สำหรับการแก้ไขในตอนนี้ เราจะกลับไปใช้วิธีการเดิมเพื่อให้โค้ดทำงานได้
+    const sheetID = process.env.SHEET_ID;
+    const apiKey = process.env.API_KEY;
+    const sheetName = 'health_supplements_omega3';
+
+    const url = `https://sheets.googleapis.com/v4/spreadsheets/${sheetID}/values/${sheetName}?key=${apiKey}`;
+
+    // เมื่อเอกสาร HTML โหลดเสร็จแล้ว
+    $(document).ready(function() {
+        // ดึงข้อมูลจาก Google Sheets API โดยใช้ AJAX
+        $.getJSON(url, function(data) {
+            const rows = data.values;
+            let catalogHtml = '';
+
+            // Check if data exists and skip the header row
+            if (rows && rows.length > 1) {
+                for (let i = 1; i < rows.length; i++) {
+                    const item = rows[i];
+                    // Get data from the relevant columns
+                    const productName = item[3]; // Product Name
+                    const salePrice = item[5]; // Sale Price
+                    const normalPrice = item[4]; // Normal Price
+                    const pictureUrl = item[7]; // Picture URL
+                    const productUrl = item[16]; // Product Link
+                    const discounted_percentage = item[6]; // Discount Percentage
+
+                    // Build the HTML card for each item
+                    catalogHtml += `
+                        <div class="col-md-3 mb-4">
+                            <div class="card h-100">
+                                <img src="${pictureUrl}" class="card-img-top rounded-4" alt="${productName}" style="height: 250px; object-fit: cover;">
+                                <div class="card-body d-flex flex-column justify-content-between">
+                                    <h5 class="card-title fw-bold">${productName}</h5>
+                                    <div class="mt-auto">
+                                        <p class="card-text text-danger mb-0" style="font-size: 24px; font-weight: bold;">฿${salePrice}</p>
+                                        <span class="text-muted" style="text-decoration: line-through; font-size: small;">฿${normalPrice}</span>
+                                        <span class="text-danger ms-2" style="font-size: medium;">(${discounted_percentage} Off)</span>
+                                    </div>
+                                    <div class="mt-3 d-flex justify-content-center">
+                                        <a href="${productUrl}" class="btn btn-sm rounded-3" target="_blank" style="background-color: #ff9800; color: white; border: none; width: 120px;">
+                                            <i class="bi bi-file-arrow-up"></i> ซื้อสินค้า
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            } else {
+                catalogHtml = '<div class="col-12"><p class="text-center">ไม่พบข้อมูลสินค้า</p></div>';
+            }
+
+            // Display all the cards in the catalog section
+            $('#catalog').html(catalogHtml);
+        })
+        .fail(function(jqXHR, textStatus, errorThrown) {
+            console.error("Error fetching data:", textStatus, errorThrown);
+            $('#catalog').html('<div class="col-12"><p class="text-center text-danger">ไม่สามารถดึงข้อมูลสินค้าได้ โปรดตรวจสอบ API Key และ Sheet ID</p></div>');
+        });
+    });
+</script>
+
+</body>
+</html>

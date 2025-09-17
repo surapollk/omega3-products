@@ -1,0 +1,7 @@
+[build]
+  command = "echo 'BUILDING...' && npx esbuild index.js --bundle --minify --outfile=dist/index.js"
+  publish = "dist"
+
+[context.production.environment]
+  SHEET_ID = "1kXYMOQMlLlKZ-J5N8ih1n_vAqb-yonCrTqbNDKe1kzY"
+  API_KEY = "AIzaSyA4XuYkDk3fetKjUvx--bgx5Bku7oBvYRg"
